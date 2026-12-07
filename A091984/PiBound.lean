@@ -1,5 +1,9 @@
-import A091984.Hypothesis
-import A091984.LiSeries
+module
+
+public import A091984.Hypothesis
+public import A091984.LiSeries
+
+@[expose] public section
 
 /-!
 # An upper bound for π from Schoenfeld's bound for ψ

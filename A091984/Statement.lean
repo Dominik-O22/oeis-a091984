@@ -1,5 +1,9 @@
-import Mathlib.NumberTheory.Harmonic.EulerMascheroni
-import Mathlib.NumberTheory.PrimeCounting
+module
+
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.NumberTheory.PrimeCounting
+
+@[expose] public section
 
 /-!
 # OEIS A091984: the Left to Solve statement

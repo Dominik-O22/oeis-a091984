@@ -1,7 +1,11 @@
-import A091984.Checkers
-import A091984.Orbit
-import A091984.SmallPi
-import A091984.OrbitData
+module
+
+public import A091984.Checkers
+public import A091984.Orbit
+public import A091984.SmallPi
+public import A091984.OrbitData
+
+@[expose] public section
 
 /-!
 # The two orbits of `10^88`

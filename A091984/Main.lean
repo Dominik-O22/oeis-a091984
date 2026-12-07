@@ -1,4 +1,8 @@
-import A091984.Certificates
+module
+
+public import A091984.Certificates
+
+@[expose] public section
 
 /-!
 # OEIS A091984: the one-step gap fails at `n = 88`

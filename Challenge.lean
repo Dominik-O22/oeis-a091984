@@ -1,0 +1,51 @@
+module
+
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+public import Mathlib.NumberTheory.PrimeCounting
+
+@[expose] public section
+
+/-!
+# OEIS A091984: the one-step gap fails, given Schoenfeld's bound for ψ
+
+Start at `10^n` and iterate `x ↦ π(x)` until it reaches `0`, and `x ↦ ⌊li x⌋` (with `1 ↦ 0`) until it
+reaches `0`. A comment on OEIS A091984 asks whether the second orbit always takes exactly one step more
+than the first. The definitions below are those of the Left to Solve statement `OMA.S_oeis_a091984.main`
+(`statements/oeis-a091984.lean` in `lefttosolve2/open-math-agents`, Apache-2.0, by ATLAS33137), copied verbatim.
+
+The theorem says that the answer is no, under the hypothesis
+`|ψ(x) - x| < √x (log x)² / (8π)` for all `x ≥ 73.2`. Schoenfeld (Math. Comp. 30 (1976)) proved this bound
+from the Riemann hypothesis. The counterexample is `n = 88`.
+-/
+
+namespace OMA.S_oeis_a091984
+
+/-- The unoffset logarithmic integral on the inputs used by the recurrence. -/
+noncomputable def li (x : ℝ) : ℝ :=
+  Real.eulerMascheroniConstant + Real.log (Real.log x) +
+    ∑' k : ℕ, (Real.log x) ^ (k + 1) / ((k + 1 : ℝ) * (Nat.factorial (k + 1) : ℝ))
+
+noncomputable def liStep (n : ℕ) : ℕ :=
+  if n ≤ 1 then 0 else ⌊li n⌋₊
+
+/-- The orbit reaches zero at step k for the first time. -/
+def firstZero (f : ℕ → ℕ) (x k : ℕ) : Prop :=
+  f^[k] x = 0 ∧ ∀ j < k, f^[j] x ≠ 0
+
+end OMA.S_oeis_a091984
+
+namespace A091984
+
+open OMA.S_oeis_a091984
+
+/-- If Schoenfeld's bound for the Chebyshev function `ψ` holds, then the Left to Solve statement
+`OMA.S_oeis_a091984.main` is false: some `n > 0` has no `k` with `π` first reaching `0` after `k` steps
+from `10^n` and `liStep` first reaching `0` after `k + 1` steps. -/
+theorem not_main_of_schoenfeldPsi
+    (h : ∀ x : ℝ, (73.2 : ℝ) ≤ x → |Chebyshev.psi x - x| < Real.sqrt x * (Real.log x)^2 / (8 * Real.pi)) :
+    ¬ ∀ n : ℕ, 0 < n → ∃ k : ℕ,
+      firstZero Nat.primeCounting (10 ^ n) k ∧ firstZero liStep (10 ^ n) (k + 1) := by
+  sorry
+
+end A091984

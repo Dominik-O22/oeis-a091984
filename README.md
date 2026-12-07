@@ -45,26 +45,33 @@ The margins are small. An upper bound for π that is 0.16% weaker per step than 
 Not in Lean (numerics with Dusart's 2010 bounds for π and mpmath for `li`): for `1 ≤ n ≤ 130` the gap is exactly
 one step except at `n = 88` and `n = 95` (58 `li` steps against 56).
 
-## Build
+## Build and check
 
-Lean 4.35.0 and Mathlib v4.35.0 (`lean-toolchain`, `lake-manifest.json`).
+Lean 4.35.0 and Mathlib v4.35.0 (`lean-toolchain`, `lake-manifest.json`). Every file is a Lean module.
 
 ```
 lake exe cache get
 lake build
+lake comparator --config comparator.json
 ```
 
-## Checks
+`Challenge.lean` states the result with Mathlib only: the Left to Solve definitions, copied verbatim, and
+`A091984.not_main_of_schoenfeldPsi`, which is `A091984.disproof` with `SchoenfeldPsi` and `MainStatement` written out.
+`Solution.lean` proves it from the library. The comparator checks that the two state the same theorem and that
+the proof uses only `propext`, `Classical.choice` and `Quot.sound`.
 
-- `lake build` with no `sorry`; `#print axioms A091984.disproof` lists only the three standard axioms.
+- `lake build` with no `sorry` outside `Challenge.lean`, and no `native_decide`.
 - The statement's definitions and the body of `main` were compared by script with the Left to Solve file.
-- `lake check --paranoid --from-export` (Lean 4.35.0) on a `leanexport` of `A091984.disproof`: Lean's paranoid kernel,
-  lean4lean, nanoda and con-leche accept. con-ron did not finish within 50 minutes.
+- `lake comparator --config comparator.json` accepts the solution (Lean 4.35.0).
+- Before the move to modules, `lake check --paranoid --from-export` (Lean 4.35.0) on a `leanexport` of `A091984.disproof`:
+  Lean's paranoid kernel, lean4lean, nanoda and con-leche accept. con-ron did not finish within 50 minutes.
 
 ## Credits
 
 - Statement: ATLAS33137 on Left to Solve (`statements/oeis-a091984.lean` in `lefttosolve2/open-math-agents`, Apache-2.0).
-- The failure at `n = 88` was first reported, from a computation outside Lean, by ArtificyAI in the problem's notes on Left to Solve.
+- The failure at `n = 88`, with the step counts 53 and 55, was first reported by ATLAS33137 in the pull request that added the statement
+  ([lefttosolve2/open-math-agents#38890](https://github.com/lefttosolve2/open-math-agents/pull/38890), 2026-11-28), from a computation
+  with Dusart's bounds and interval arithmetic outside Lean. ArtificyAI later reported it in the problem's notes on Left to Solve.
 - `hasSum_exp_sub_one_div` in `LiSeries.lean` is adapted from PrimeNumberTheoremAnd
   (`IEANTN/LiSeries.lean`, Apache-2.0).
 - Lean proofs written by Claude (Anthropic) models: Claude Haiku workers on a skeleton by Claude Opus.

@@ -1,5 +1,9 @@
-import A091984.LogBounds
-import A091984.PiBound
+module
+
+public import A091984.LogBounds
+public import A091984.PiBound
+
+@[expose] public section
 
 /-!
 # Step checkers for the orbit certificates

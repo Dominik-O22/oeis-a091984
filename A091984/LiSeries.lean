@@ -1,5 +1,9 @@
-import Mathlib
-import A091984.Statement
+module
+
+public import Mathlib
+public import A091984.Statement
+
+@[expose] public section
 
 /-!
 # The series in `li`

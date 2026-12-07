@@ -1,4 +1,8 @@
-import A091984.LiSeries
+module
+
+public import A091984.LiSeries
+
+@[expose] public section
 
 /-!
 # Envelopes of monotone orbits

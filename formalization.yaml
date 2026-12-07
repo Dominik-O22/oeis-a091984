@@ -1,0 +1,98 @@
+version: "v0.4"
+
+project:
+  name: "OEIS A091984: the one-step gap between the li and pi orbits fails at n = 88, given Schoenfeld's bound for psi"
+  description: >-
+    Start at 10^n and iterate x -> pi(x), the prime-counting function, until the orbit reaches 0. Separately iterate x -> floor(li x), with
+    1 -> 0, until it reaches 0. A comment on OEIS A091984 (the number of steps of the li recurrence) asks whether the li orbit always takes
+    exactly one step more than the pi orbit; this holds for n <= 13. Left to Solve states the conjecture as OMA.S_oeis_a091984.main. This
+    formalization proves that the conjecture is false at n = 88, where the pi orbit reaches 0 after 53 steps and the li orbit after 55,
+    under one hypothesis: Schoenfeld's 1976 bound |psi(x) - x| < sqrt(x) (log x)^2 / (8 pi) for all real x >= 73.2, where psi is Chebyshev's
+    function. Schoenfeld proved this bound from the Riemann hypothesis. The hypothesis enters through a bound
+    pi(x) <= li(x) + 63 + sqrt(x) log x / (8 pi) + sqrt(x) / (4 pi) obtained by Abel summation. That bound carries an upper envelope of the
+    pi orbit down to 51640 in 44 steps, and nine exact prime counts finish it. Lower bounds for li from partial sums of its series keep the
+    li orbit at 1 or more for 54 steps. Each envelope step is a rational inequality checked by the Lean kernel.
+  authors:
+    - "Dominik Opwis"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Dominik Opwis"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11N05", "11A41", "11Y35"]
+
+sources:
+  - title: "A091984: Number of steps required for initial p = 10^n to reach 1 in the recurrence p = floor(Li(p))"
+    id: "https://oeis.org/A091984"
+    type: other
+    relationship: background
+    note: "The sequence and the comment that asks whether the difference of the two step counts is always 1. Its program and example fix li(x) = Ei(log x)."
+  - title: "Sharper bounds for the Chebyshev functions theta(x) and psi(x). II"
+    authors: ["Lowell Schoenfeld"]
+    id: "https://doi.org/10.1090/S0025-5718-1976-0457374-X"
+    location: "Mathematics of Computation 30 (1976), 337-360"
+    type: paper
+    relationship: background
+    note: >-
+      The hypothesis of the compared theorem is the bound for psi that Schoenfeld derives from the Riemann hypothesis. It is assumed here,
+      not proved. Its text is that of BroughanRH.schoenfeldPsi on Prove2Me, which is proved there in Lean from a proof of the Riemann
+      hypothesis on another Lean version.
+    author_endorsement: n/a
+  - title: "Formalize oeis-a091984 stopping-time conjecture (lefttosolve2/open-math-agents pull request 38890)"
+    authors: ["ATLAS33137"]
+    id: "https://github.com/lefttosolve2/open-math-agents/pull/38890"
+    type: other
+    relationship: other
+    note: >-
+      Adds the Left to Solve statement whose definitions Challenge.lean copies verbatim (Apache-2.0). Its description reports the
+      counterexample n = 88 with the step counts 53 and 55, from Dusart's bounds and interval arithmetic outside Lean, and does not claim a
+      Lean disproof. ArtificyAI later reported n = 88 in the problem's notes on Left to Solve, which this work read before its own
+      computation confirmed n = 88 and also found n = 95.
+    author_endorsement: not-contacted
+
+related_formalizations:
+  - id: "https://prove2.me/theorems/336b159c-9ef0-413f-85d2-71398c16d297"
+    relationship: other
+    note: >-
+      BroughanRH.schoenfeldPsi on Prove2Me (Lean 4.33.1), proved there from the Riemann hypothesis. Its statement is the hypothesis of the
+      compared theorem. It is not imported.
+  - id: "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd"
+    relationship: builds-on
+    note: "The series lemma hasSum_exp_sub_one_div in A091984/LiSeries.lean is adapted from IEANTN/LiSeries.lean there (Apache-2.0)."
+
+status:
+  scope: >-
+    Conditional. The compared theorem assumes Schoenfeld's bound for psi for all x >= 73.2 and concludes that the Left to Solve statement
+    OMA.S_oeis_a091984.main is false. The bound follows from the Riemann hypothesis, which is not proved in this repository. Only n = 88 is
+    used. The numerical observation that n = 95 also fails is not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+fidelity:
+  divergences: >-
+    The definitions of li, liStep and firstZero are the Left to Solve ones, copied verbatim. li is gamma + log log x plus the series for
+    Ei(log x) - gamma - log log x, so li agrees with Ei(log x) for x > 1, and liStep sends 0 and 1 to 0. The conclusion is the negation of the
+    text of OMA.S_oeis_a091984.main.
+
+automation:
+  methods:
+    - method: agent
+      models: ["Claude Opus 5.5", "Claude Haiku"]
+      framework: "Claude Code (T3 Code)"
+      tool_setup: >-
+        Claude Opus 5.5 checked the counterexample numerically, wrote the Lean skeleton with every gap stated, and checked the result. Claude Haiku
+        workers filled the gaps in parallel, one module each. The orbit data is generated by scripts/gen_orbits.py with mpmath; the Lean checks
+        do not trust it.
+      cost:
+        wall_time: "about 2 hours, of which about 35 minutes of worker time"
+        spend_usd: "subscription-based"
+        hardware: "one 16-thread desktop with 32 GB RAM for Lean"
+      prompting_notes: "The human chose the problem from Left to Solve, asked for a Lean disproof, and directed the work in conversation."
+  spend_usd: "subscription-based"
+  notes: "No human mathematician has reviewed the argument or the Lean code. The human maintainer directed the work and is responsible for the submission."
+
+review:
+  status: "not-reviewed"
+  notes: "No review yet."
