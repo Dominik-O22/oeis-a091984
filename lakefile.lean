@@ -11,6 +11,15 @@ require mathlib from git
 @[default_target]
 lean_lib «A091984» where
 
+/-- Sutherland's proof that RH implies Schoenfeld's bound (schoenfeld-rh-lean, Apache-2.0), ported to Lean modules. -/
+lean_lib SchoenfeldRH where
+  globs := #[.andSubmodules `SchoenfeldRH]
+
+/-- Files of PrimeNumberTheoremAnd vendored by schoenfeld-rh-lean (Apache-2.0), unchanged. -/
+lean_lib PrimeNumberTheoremAnd where
+  globs := #[.submodules `PrimeNumberTheoremAnd]
+  leanOptions := #[⟨`relaxedAutoImplicit, false⟩]
+
 @[default_target]
 lean_lib Challenge where
   roots := #[`Challenge]

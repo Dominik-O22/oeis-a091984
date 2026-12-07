@@ -1,17 +1,18 @@
 version: "v0.4"
 
 project:
-  name: "OEIS A091984: the one-step gap between the li and pi orbits fails at n = 88, given Schoenfeld's bound for psi"
+  name: "OEIS A091984: under the Riemann hypothesis, the one-step gap between the li and pi orbits fails at n = 88"
   description: >-
     Start at 10^n and iterate x -> pi(x), the prime-counting function, until the orbit reaches 0. Separately iterate x -> floor(li x), with
     1 -> 0, until it reaches 0. A comment on OEIS A091984 (the number of steps of the li recurrence) asks whether the li orbit always takes
     exactly one step more than the pi orbit; this holds for n <= 13. Left to Solve states the conjecture as OMA.S_oeis_a091984.main. This
-    formalization proves that the conjecture is false at n = 88, where the pi orbit reaches 0 after 53 steps and the li orbit after 55,
-    under one hypothesis: Schoenfeld's 1976 bound |psi(x) - x| < sqrt(x) (log x)^2 / (8 pi) for all real x >= 73.2, where psi is Chebyshev's
-    function. Schoenfeld proved this bound from the Riemann hypothesis. The hypothesis enters through a bound
-    pi(x) <= li(x) + 63 + sqrt(x) log x / (8 pi) + sqrt(x) / (4 pi) obtained by Abel summation. That bound carries an upper envelope of the
-    pi orbit down to 51640 in 44 steps, and nine exact prime counts finish it. Lower bounds for li from partial sums of its series keep the
-    li orbit at 1 or more for 54 steps. Each envelope step is a rational inequality checked by the Lean kernel.
+    formalization proves that the conjecture fails at n = 88 if the Riemann hypothesis holds (Mathlib's RiemannHypothesis): the pi orbit
+    reaches 0 within 53 steps and the li orbit takes at least 55. The hypothesis is used only through Schoenfeld's 1976 bound
+    |psi(x) - x| < sqrt(x) (log x)^2 / (8 pi) for x >= 73.2, and a second compared theorem assumes that bound instead of RH. RH gives the bound
+    by A. V. Sutherland's Lean proof (schoenfeld-rh-lean), which is included. The bound enters through
+    pi(x) <= li(x) + 63 + sqrt(x) log x / (8 pi) + sqrt(x) / (4 pi), obtained by Abel summation. That inequality carries an upper envelope of
+    the pi orbit down to 51640 in 44 steps, and nine exact prime counts finish it. Lower bounds for li from partial sums of its series keep
+    the li orbit at 1 or more for 54 steps. Each envelope step is a rational inequality checked by the Lean kernel.
   authors:
     - "Dominik Opwis"
   license: "Apache-2.0"
@@ -35,15 +36,14 @@ sources:
     type: paper
     relationship: background
     note: >-
-      The hypothesis of the compared theorem is the bound for psi that Schoenfeld derives from the Riemann hypothesis. It is assumed here,
-      not proved. Its text is that of BroughanRH.schoenfeldPsi on Prove2Me, which is proved there in Lean from a proof of the Riemann
-      hypothesis on another Lean version.
+      Theorem 10, (6.2): under the Riemann hypothesis, |psi(x) - x| < sqrt(x) (log x)^2 / (8 pi) for x >= 73.2. This is the hypothesis of
+      A091984.not_main_of_schoenfeldPsi. Its Lean proof from RH used here is Sutherland's, not Schoenfeld's argument.
     author_endorsement: n/a
   - title: "Formalize oeis-a091984 stopping-time conjecture (lefttosolve2/open-math-agents pull request 38890)"
     authors: ["ATLAS33137"]
     id: "https://github.com/lefttosolve2/open-math-agents/pull/38890"
     type: other
-    relationship: other
+    relationship: formalizes
     note: >-
       Adds the Left to Solve statement whose definitions Challenge.lean copies verbatim (Apache-2.0). Its description reports the
       counterexample n = 88 with the step counts 53 and 55, from Dusart's bounds and interval arithmetic outside Lean, and does not claim a
@@ -52,20 +52,32 @@ sources:
     author_endorsement: not-contacted
 
 related_formalizations:
-  - id: "https://prove2.me/theorems/336b159c-9ef0-413f-85d2-71398c16d297"
+  - id: "https://github.com/AndrewVSutherland/schoenfeld-rh-lean/tree/0e52d7b1a83fb548f6395546828a923a2e3d9627"
+    relationship: builds-on
+    note: >-
+      A. V. Sutherland's Lean proof that Schoenfeld's strict bound for psi is equivalent to Mathlib's RiemannHypothesis (Apache-2.0). Its
+      library is included in SchoenfeldRH/ and PrimeNumberTheoremAnd/, with a module header, public imports and an exposed public section
+      added to the SchoenfeldRH files and no other change. SchoenfeldRH.schoenfeldBoundStrict_of_riemannHypothesis turns RH into the bound.
+  - id: "https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207"
     relationship: other
     note: >-
-      BroughanRH.schoenfeldPsi on Prove2Me (Lean 4.33.1), proved there from the Riemann hypothesis. Its statement is the hypothesis of the
-      compared theorem. It is not imported.
+      Compact edition of a Lean proof of the Riemann hypothesis (L. Alpoge, with Claude), on the same Lean and Mathlib versions. Not
+      included: it is not written as Lean modules. With it, the RH-conditional theorem here would become unconditional.
+  - id: "https://prove2.me/theorems/336b159c-9ef0-413f-85d2-71398c16d297"
+    relationship: other
+    note: "BroughanRH.schoenfeldPsi on Prove2Me (Lean 4.33.1), proved there from RH. Same statement as the Schoenfeld hypothesis here. Not used."
   - id: "https://github.com/AlexKontorovich/PrimeNumberTheoremAnd"
     relationship: builds-on
-    note: "The series lemma hasSum_exp_sub_one_div in A091984/LiSeries.lean is adapted from IEANTN/LiSeries.lean there (Apache-2.0)."
+    note: >-
+      The series lemma hasSum_exp_sub_one_div in A091984/LiSeries.lean is adapted from IEANTN/LiSeries.lean there (Apache-2.0). The files in
+      PrimeNumberTheoremAnd/ come from it through schoenfeld-rh-lean, unchanged.
 
 status:
   scope: >-
-    Conditional. The compared theorem assumes Schoenfeld's bound for psi for all x >= 73.2 and concludes that the Left to Solve statement
-    OMA.S_oeis_a091984.main is false. The bound follows from the Riemann hypothesis, which is not proved in this repository. Only n = 88 is
-    used. The numerical observation that n = 95 also fails is not formalized.
+    Conditional. A091984.not_main_of_riemannHypothesis assumes Mathlib's RiemannHypothesis, and A091984.not_main_of_schoenfeldPsi assumes
+    Schoenfeld's bound for psi for all x >= 73.2; both conclude that the Left to Solve statement OMA.S_oeis_a091984.main is false. The
+    Riemann hypothesis is not proved in this repository. Only n = 88 is used. The exact step counts 53 and 55, and the numerical observation
+    that n = 95 also fails, are not formalized.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -83,7 +95,7 @@ automation:
       framework: "Claude Code (T3 Code)"
       tool_setup: >-
         Claude Opus 5.5 checked the counterexample numerically, wrote the Lean skeleton with every gap stated, and checked the result. Claude Haiku
-        workers filled the gaps in parallel, one module each. The orbit data is generated by scripts/gen_orbits.py with mpmath; the Lean checks
+        workers filled the gaps in parallel, one module each. Claude Opus 5.5 added the module headers to schoenfeld-rh-lean and connected it. The orbit data is generated by scripts/gen_orbits.py with mpmath; the Lean checks
         do not trust it.
       cost:
         wall_time: "about 2 hours, of which about 35 minutes of worker time"
@@ -94,5 +106,10 @@ automation:
   notes: "No human mathematician has reviewed the argument or the Lean code. The human maintainer directed the work and is responsible for the submission."
 
 review:
-  status: "not-reviewed"
-  notes: "No review yet."
+  status: "agent-reviewed"
+  notes: >-
+    A separate Claude Opus 5.5 agent compared Challenge.lean with the Left to Solve file and with Schoenfeld's Theorem 10, checked that the
+    hypothesis is used and is not vacuous (a sieve check of the bound up to 2 * 10^6), reran the comparator, and checked the README and this
+    file against the Lean and the sources. It found a missing formalizes relationship, a wrong reason for keeping the bound as a hypothesis,
+    and wording that implied exact step counts; all are corrected. The RH-conditional theorem and the included schoenfeld-rh-lean library
+    were added after that review. No human review.

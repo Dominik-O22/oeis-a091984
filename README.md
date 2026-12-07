@@ -1,25 +1,31 @@
-# OEIS A091984: the one-step gap fails at n = 88
+# OEIS A091984: under the Riemann hypothesis, the one-step gap fails at n = 88
 
 [A091984](https://oeis.org/A091984) counts the steps that `x ↦ ⌊li x⌋` needs to take `10^n` to 1.
 A comment there asks whether this count, with one more step `1 ↦ 0`, always exceeds by exactly one the number of steps
 `x ↦ π(x)` needs to take `10^n` to 0. Left to Solve states that as
-[`OMA.S_oeis_a091984.main`](https://lefttosolve.com/p/oeis-a091984). It is false at `n = 88`:
-from `10^88` the prime-counting orbit reaches 0 after 53 steps and the `li` orbit after 55.
-
-This repository proves the failure in Lean 4:
+[`OMA.S_oeis_a091984.main`](https://lefttosolve.com/p/oeis-a091984). This repository proves in Lean 4 that the statement
+fails at `n = 88` if the Riemann hypothesis holds:
 
 ```lean
-theorem A091984.disproof (h : SchoenfeldPsi) : ¬ MainStatement
+theorem A091984.not_main_of_riemannHypothesis (h : RiemannHypothesis) :
+    ¬ ∀ n : ℕ, 0 < n → ∃ k : ℕ,
+      firstZero Nat.primeCounting (10 ^ n) k ∧ firstZero liStep (10 ^ n) (k + 1)
 ```
 
-- `MainStatement` is the Left to Solve statement, with its definitions copied verbatim (`A091984/Statement.lean`).
-- `SchoenfeldPsi` is Schoenfeld's 1976 bound `|ψ(x) − x| < √x (log x)² / (8π)` for `x ≥ 73.2`, which holds
-  under the Riemann hypothesis (`A091984/Hypothesis.lean`). RH is now proved (Alpöge, 2026), and this exact
-  statement is proved in Lean on Prove2Me as
-  [`BroughanRH.schoenfeldPsi`](https://prove2.me/theorems/336b159c-9ef0-413f-85d2-71398c16d297).
-  It is a hypothesis here because that proof depends on about a million lines on another Lean version.
+The Lean proof shows that from `10^88` the prime-counting orbit reaches 0 within 53 steps and the `li` orbit takes at
+least 55. The exact counts, 53 and 55, come from a computation outside Lean.
 
-`#print axioms A091984.disproof` lists `propext`, `Classical.choice` and `Quot.sound`. No `sorry`, no `native_decide`.
+- The definitions of `li`, `liStep` and `firstZero` are the Left to Solve ones, copied verbatim (`Challenge.lean`,
+  `A091984/Statement.lean`). `RiemannHypothesis` is Mathlib's.
+- The hypothesis is used only through Schoenfeld's 1976 bound `|ψ(x) − x| < √x (log x)² / (8π)` for `x ≥ 73.2`.
+  `A091984.not_main_of_schoenfeldPsi` assumes that bound instead. RH implies the bound by A. V. Sutherland's Lean proof
+  [schoenfeld-rh-lean](https://github.com/AndrewVSutherland/schoenfeld-rh-lean), included in `SchoenfeldRH/` and
+  `PrimeNumberTheoremAnd/` (see Credits).
+- RH itself has a Lean proof (Alpöge, 2026; compact edition [lsernau/grh-lean](https://github.com/lsernau/grh-lean),
+  same Lean and Mathlib versions). It is not included, so the result here stays conditional: that proof is not written
+  as Lean modules, which this repository's layout requires, and its build needs about 24 GB of memory.
+
+`#print axioms` lists `propext`, `Classical.choice` and `Quot.sound` for both theorems. No `sorry`, no `native_decide`.
 
 ## The argument
 
@@ -55,14 +61,16 @@ lake build
 lake comparator --config comparator.json
 ```
 
-`Challenge.lean` states the result with Mathlib only: the Left to Solve definitions, copied verbatim, and
-`A091984.not_main_of_schoenfeldPsi`, which is `A091984.disproof` with `SchoenfeldPsi` and `MainStatement` written out.
-`Solution.lean` proves it from the library. The comparator checks that the two state the same theorem and that
+`Challenge.lean` states the results with Mathlib only: the Left to Solve definitions, copied verbatim, and
+`A091984.not_main_of_riemannHypothesis` and `A091984.not_main_of_schoenfeldPsi`, the second being `A091984.disproof`
+with `SchoenfeldPsi` and `MainStatement` written out. `Solution.lean` proves both from the library. The comparator checks that the two state the same theorem and that
 the proof uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 - `lake build` with no `sorry` outside `Challenge.lean`, and no `native_decide`.
 - The statement's definitions and the body of `main` were compared by script with the Left to Solve file.
 - `lake comparator --config comparator.json` accepts the solution (Lean 4.35.0).
+- The files under `SchoenfeldRH/` are schoenfeld-rh-lean at commit `0e52d7b1` with a `module` header, `public import`
+  and `@[expose] public section` added and nothing else changed. The files under `PrimeNumberTheoremAnd/` are unchanged.
 - Before the move to modules, `lake check --paranoid --from-export` (Lean 4.35.0) on a `leanexport` of `A091984.disproof`:
   Lean's paranoid kernel, lean4lean, nanoda and con-leche accept. con-ron did not finish within 50 minutes.
 
@@ -74,6 +82,11 @@ the proof uses only `propext`, `Classical.choice` and `Quot.sound`.
   with Dusart's bounds and interval arithmetic outside Lean. ArtificyAI later reported it in the problem's notes on Left to Solve.
 - `hasSum_exp_sub_one_div` in `LiSeries.lean` is adapted from PrimeNumberTheoremAnd
   (`IEANTN/LiSeries.lean`, Apache-2.0).
-- Lean proofs written by Claude (Anthropic) models: Claude Haiku workers on a skeleton by Claude Opus.
+- `SchoenfeldRH/`: A. V. Sutherland, [schoenfeld-rh-lean](https://github.com/AndrewVSutherland/schoenfeld-rh-lean)
+  at `0e52d7b1a83fb548f6395546828a923a2e3d9627` (Apache-2.0; `SchoenfeldRH/LICENSE`, `SchoenfeldRH/NOTICE.upstream`).
+  It includes `SchoenfeldRH/Converse/PsiBigO.lean` from [AIOvernight/rh-prime-error](https://github.com/AIOvernight/rh-prime-error)
+  and the `PrimeNumberTheoremAnd/` files from [PrimeNumberTheoremAnd](https://github.com/AlexKontorovich/PrimeNumberTheoremAnd),
+  both Apache-2.0 (`SchoenfeldRH/THIRD_PARTY.upstream.md`).
+- Lean proofs in `A091984/` written by Claude (Anthropic) models: Claude Haiku workers on a skeleton by Claude Opus.
 
 Licence: Apache-2.0.
