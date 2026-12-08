@@ -17,7 +17,9 @@ than the first. The definitions below are those of the Left to Solve statement `
 
 The theorems say that the answer is no if the Riemann hypothesis holds (Mathlib's `RiemannHypothesis`), and
 more precisely if `|ψ(x) - x| < √x (log x)² / (8π)` for all `x ≥ 73.2`, a bound that Schoenfeld
-(Math. Comp. 30 (1976), Theorem 10) proved from the Riemann hypothesis. The counterexample is `n = 88`.
+(Math. Comp. 30 (1976), Theorem 10) proved from the Riemann hypothesis. Under these hypotheses the gap fails at
+`n = 88`: the prime-counting orbit of `10^88` reaches `0` within 53 steps, while the `li` orbit is still nonzero
+after 54 steps.
 -/
 
 namespace OMA.S_oeis_a091984
@@ -54,6 +56,21 @@ theorem not_main_of_schoenfeldPsi
 theorem not_main_of_riemannHypothesis (h : RiemannHypothesis) :
     ¬ ∀ n : ℕ, 0 < n → ∃ k : ℕ,
       firstZero Nat.primeCounting (10 ^ n) k ∧ firstZero liStep (10 ^ n) (k + 1) := by
+  sorry
+
+/-- From `10^88`, the `li` orbit is still nonzero after 54 steps. No hypothesis is needed. -/
+theorem liStep_iterate_54_ne_zero : liStep^[54] (10 ^ 88) ≠ 0 := by
+  sorry
+
+/-- If the Riemann hypothesis holds, the prime-counting orbit of `10^88` reaches `0` within 53 steps. -/
+theorem primeCounting_iterate_53_of_riemannHypothesis (h : RiemannHypothesis) :
+    Nat.primeCounting^[53] (10 ^ 88) = 0 := by
+  sorry
+
+/-- If the Riemann hypothesis holds, the one-step gap fails at `n = 88`: no `k` has `π` first reaching `0`
+after `k` steps from `10^88` and `liStep` first reaching `0` after `k + 1` steps. -/
+theorem not_gap_88_of_riemannHypothesis (h : RiemannHypothesis) :
+    ¬ ∃ k : ℕ, firstZero Nat.primeCounting (10 ^ 88) k ∧ firstZero liStep (10 ^ 88) (k + 1) := by
   sorry
 
 end A091984

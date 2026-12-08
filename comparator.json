@@ -1,6 +1,6 @@
 {
   "challenge_module": "Challenge",
   "solution_module": "Solution",
-  "theorem_names": ["A091984.not_main_of_schoenfeldPsi", "A091984.not_main_of_riemannHypothesis"],
+  "theorem_names": ["A091984.not_main_of_schoenfeldPsi", "A091984.not_main_of_riemannHypothesis", "A091984.liStep_iterate_54_ne_zero", "A091984.primeCounting_iterate_53_of_riemannHypothesis", "A091984.not_gap_88_of_riemannHypothesis"],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

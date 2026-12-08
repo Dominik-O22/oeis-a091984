@@ -6,8 +6,10 @@ project:
     Start at 10^n and iterate x -> pi(x), the prime-counting function, until the orbit reaches 0. Separately iterate x -> floor(li x), with
     1 -> 0, until it reaches 0. A comment on OEIS A091984 (the number of steps of the li recurrence) asks whether the li orbit always takes
     exactly one step more than the pi orbit; this holds for n <= 13. Left to Solve states the conjecture as OMA.S_oeis_a091984.main. This
-    formalization proves that the conjecture fails at n = 88 if the Riemann hypothesis holds (Mathlib's RiemannHypothesis): the pi orbit
-    reaches 0 within 53 steps and the li orbit takes at least 55. The hypothesis is used only through Schoenfeld's 1976 bound
+    formalization proves that the conjecture fails at n = 88 if the Riemann hypothesis holds (Mathlib's RiemannHypothesis). The compared
+    theorems state that under RH the pi orbit of 10^88 reaches 0 within 53 steps, that the li orbit of 10^88 is nonzero after 54 steps
+    (with no hypothesis), that under RH no k makes the pi orbit first reach 0 at step k and the li orbit at step k + 1, and that under RH
+    the universal conjecture is false. The exact step counts, 53 and 55, come from a computation outside Lean. The hypothesis is used only through Schoenfeld's 1976 bound
     |psi(x) - x| < sqrt(x) (log x)^2 / (8 pi) for x >= 73.2, and a second compared theorem assumes that bound instead of RH. RH gives the bound
     by A. V. Sutherland's Lean proof (schoenfeld-rh-lean), which is included. The bound enters through
     pi(x) <= li(x) + 63 + sqrt(x) log x / (8 pi) + sqrt(x) / (4 pi), obtained by Abel summation. That inequality carries an upper envelope of
@@ -61,8 +63,11 @@ related_formalizations:
   - id: "https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207"
     relationship: other
     note: >-
-      Compact edition of a Lean proof of the Riemann hypothesis (L. Alpoge, with Claude), on the same Lean and Mathlib versions. Not
-      included: it is not written as Lean modules. With it, the RH-conditional theorem here would become unconditional.
+      Reported Lean proof of the Riemann hypothesis (L. Alpoge, with Claude), compact edition, on the same Lean and Mathlib versions. Its
+      theorem riemannHypothesis : RiemannHypothesis is in src/Main.lean. A. V. Sutherland's verification page
+      (https://math.mit.edu/~drew/shortgrh/) reports that it depends only on propext, Classical.choice and Quot.sound and that lake
+      comparator with the bundled external kernels accepts it. This submission has not checked it and does not use it; it is not written
+      as Lean modules.
   - id: "https://prove2.me/theorems/336b159c-9ef0-413f-85d2-71398c16d297"
     relationship: other
     note: "BroughanRH.schoenfeldPsi on Prove2Me (Lean 4.33.1), proved there from RH. Same statement as the Schoenfeld hypothesis here. Not used."
@@ -74,8 +79,8 @@ related_formalizations:
 
 status:
   scope: >-
-    Conditional. A091984.not_main_of_riemannHypothesis assumes Mathlib's RiemannHypothesis, and A091984.not_main_of_schoenfeldPsi assumes
-    Schoenfeld's bound for psi for all x >= 73.2; both conclude that the Left to Solve statement OMA.S_oeis_a091984.main is false. The
+    Conditional. The compared theorems other than A091984.liStep_iterate_54_ne_zero assume Mathlib's RiemannHypothesis, except
+    A091984.not_main_of_schoenfeldPsi, which assumes Schoenfeld's bound for psi for all x >= 73.2 instead. The
     Riemann hypothesis is not proved in this repository. Only n = 88 is used. The exact step counts 53 and 55, and the numerical observation
     that n = 95 also fails, are not formalized.
   sorry_count: 0
@@ -109,7 +114,8 @@ review:
   status: "agent-reviewed"
   notes: >-
     A separate Claude Opus 5.5 agent compared Challenge.lean with the Left to Solve file and with Schoenfeld's Theorem 10, checked that the
-    hypothesis is used and is not vacuous (a sieve check of the bound up to 2 * 10^6), reran the comparator, and checked the README and this
+    hypothesis is used (the pi bound applies it at every point of [73.2, x]), checked the bound numerically by a sieve for
+    73.2 <= x <= 2 * 10^6 only, where it holds with a smallest margin of 0.67, reran the comparator, and checked the README and this
     file against the Lean and the sources. It found a missing formalizes relationship, a wrong reason for keeping the bound as a hypothesis,
-    and wording that implied exact step counts; all are corrected. The RH-conditional theorem and the included schoenfeld-rh-lean library
-    were added after that review. No human review.
+    and wording that implied exact step counts; all are corrected. The RH-conditional theorems, the n = 88 theorems and the included
+    schoenfeld-rh-lean library were added after that review, in response to Palomar's review of an earlier submission. No human review.

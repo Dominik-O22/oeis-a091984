@@ -7,13 +7,18 @@ A comment there asks whether this count, with one more step `1 ↦ 0`, always ex
 fails at `n = 88` if the Riemann hypothesis holds:
 
 ```lean
+theorem A091984.not_gap_88_of_riemannHypothesis (h : RiemannHypothesis) :
+    ¬ ∃ k : ℕ, firstZero Nat.primeCounting (10 ^ 88) k ∧ firstZero liStep (10 ^ 88) (k + 1)
+theorem A091984.primeCounting_iterate_53_of_riemannHypothesis (h : RiemannHypothesis) :
+    Nat.primeCounting^[53] (10 ^ 88) = 0
+theorem A091984.liStep_iterate_54_ne_zero : liStep^[54] (10 ^ 88) ≠ 0
 theorem A091984.not_main_of_riemannHypothesis (h : RiemannHypothesis) :
     ¬ ∀ n : ℕ, 0 < n → ∃ k : ℕ,
       firstZero Nat.primeCounting (10 ^ n) k ∧ firstZero liStep (10 ^ n) (k + 1)
 ```
 
-The Lean proof shows that from `10^88` the prime-counting orbit reaches 0 within 53 steps and the `li` orbit takes at
-least 55. The exact counts, 53 and 55, come from a computation outside Lean.
+So, under RH, from `10^88` the prime-counting orbit reaches 0 within 53 steps and the `li` orbit takes at least 55
+(the `li` bound needs no hypothesis). The exact counts, 53 and 55, come from a computation outside Lean.
 
 - The definitions of `li`, `liStep` and `firstZero` are the Left to Solve ones, copied verbatim (`Challenge.lean`,
   `A091984/Statement.lean`). `RiemannHypothesis` is Mathlib's.
@@ -21,11 +26,15 @@ least 55. The exact counts, 53 and 55, come from a computation outside Lean.
   `A091984.not_main_of_schoenfeldPsi` assumes that bound instead. RH implies the bound by A. V. Sutherland's Lean proof
   [schoenfeld-rh-lean](https://github.com/AndrewVSutherland/schoenfeld-rh-lean), included in `SchoenfeldRH/` and
   `PrimeNumberTheoremAnd/` (see Credits).
-- RH itself has a Lean proof (Alpöge, 2026; compact edition [lsernau/grh-lean](https://github.com/lsernau/grh-lean),
-  same Lean and Mathlib versions). It is not included, so the result here stays conditional: that proof is not written
-  as Lean modules, which this repository's layout requires, and its build needs about 24 GB of memory.
+- A Lean proof of RH itself is reported: Alpöge (with Claude), compact edition
+  [lsernau/grh-lean](https://github.com/lsernau/grh-lean) at `72fead10`, same Lean and Mathlib versions, theorem
+  `riemannHypothesis : RiemannHypothesis` in `src/Main.lean`. A. V. Sutherland's
+  [verification page](https://math.mit.edu/~drew/shortgrh/) reports that it depends only on `propext`,
+  `Classical.choice` and `Quot.sound` and that `lake comparator` with all bundled external kernels accepts it.
+  This repository has not checked that proof and does not use it, so its results stay conditional. (That proof is not
+  written as Lean modules, which this repository's layout requires.)
 
-`#print axioms` lists `propext`, `Classical.choice` and `Quot.sound` for both theorems. No `sorry`, no `native_decide`.
+`#print axioms` lists `propext`, `Classical.choice` and `Quot.sound` for every compared theorem. No `sorry`, no `native_decide`.
 
 ## The argument
 
@@ -62,8 +71,8 @@ lake comparator --config comparator.json
 ```
 
 `Challenge.lean` states the results with Mathlib only: the Left to Solve definitions, copied verbatim, and
-`A091984.not_main_of_riemannHypothesis` and `A091984.not_main_of_schoenfeldPsi`, the second being `A091984.disproof`
-with `SchoenfeldPsi` and `MainStatement` written out. `Solution.lean` proves both from the library. The comparator checks that the two state the same theorem and that
+the five theorems above and `A091984.not_main_of_schoenfeldPsi` (`A091984.disproof` with `SchoenfeldPsi` and
+`MainStatement` written out). `Solution.lean` proves them from the library. The comparator checks that the two state the same theorem and that
 the proof uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 - `lake build` with no `sorry` outside `Challenge.lean`, and no `native_decide`.
